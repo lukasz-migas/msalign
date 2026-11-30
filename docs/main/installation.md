@@ -1,21 +1,42 @@
 # Installation
 
-There are a couple of ways you can install `msalign`. The easiest one is probably using pip. If you installing for the first time, simply type in the following command:
+Install from PyPI using `pip`:
 
-```python
+```bash
 pip install msalign
 ```
 
-If you upgrading, use this one:
+or using `uv`:
 
-```python
-pip install --U msalign
+```bash
+uv add msalign
 ```
 
-or if you would like the most up-to-date version, use:
+To upgrade an existing installation:
 
-or
+```bash
+pip install -U msalign
+```
 
-```python
+To install the latest development version:
+
+```bash
 pip install git+https://github.com/lukasz-migas/msalign.git
+```
+
+## Development
+
+The project uses [uv](https://docs.astral.sh/uv/) to manage the development environment:
+
+```bash
+git clone https://github.com/lukasz-migas/msalign.git
+cd msalign
+uv sync
+uv run pytest
+```
+
+Build the documentation with:
+
+```bash
+uv run zensical serve
 ```

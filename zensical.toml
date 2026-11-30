@@ -1,0 +1,63 @@
+[project]
+site_name = "msalign"
+site_url = "https://msalign.lukasz-migas.com/"
+site_author = "Lukasz G. Migas"
+site_description = "msalign: signal calibration and alignment by reference peaks"
+strict = true
+repo_name = "lukasz-migas/msalign"
+repo_url = "https://github.com/lukasz-migas/msalign"
+copyright = "Copyright &copy; 2019 - present Lukasz G. Migas"
+nav = [
+    { Home = "index.md" },
+    { Installation = "main/installation.md" },
+    { Examples = [
+        { "Mass Spectrum" = "examples/msalign-mass-spectrum.md" },
+        { "Single Gaussian" = "examples/msalign-single-gaussian.md" },
+        { "Multi Gaussian" = "examples/msalign-multi-gaussian.md" },
+    ] },
+    { "Differences from MATLAB" = "main/matlab.md" },
+    { "API reference" = "main/api.md" },
+    { Reference = "main/reference.md" },
+    { Changelog = "main/changelog.md" },
+    { About = "main/about.md" },
+]
+
+[project.theme]
+variant = "classic"
+features = [
+    "content.code.copy",
+    "navigation.sections",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+    "search.suggest",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+pymdownx.details = {}
+pymdownx.superfences = {}
+pymdownx.highlight = {}
+toc = { permalink = true }
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "numpy"
+filters = ["!^_"]
+show_root_heading = true
+show_root_full_path = false
+show_signature_annotations = true
+show_source = false
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/lukasz-migas"

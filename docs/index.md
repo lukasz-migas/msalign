@@ -1,10 +1,7 @@
 # Welcome
 
-[![Tests](https://github.com/lukasz-migas/msalign/workflows/Tests/badge.svg)](https://github.com/lukasz-migas/msalign/actions)
+[![Tests](https://github.com/lukasz-migas/msalign/actions/workflows/test_and_deploy.yml/badge.svg)](https://github.com/lukasz-migas/msalign/actions/workflows/test_and_deploy.yml)
 [![codecov](https://codecov.io/gh/lukasz-migas/msalign/branch/master/graph/badge.svg)](https://codecov.io/gh/lukasz-migas/msalign)
-[![Requirements Status](https://requires.io/github/lukasz-migas/msalign/requirements.svg?branch=master)](https://requires.io/github/lukasz-migas/msalign/requirements/?branch=master)
-[![CodeFactor](https://www.codefactor.io/repository/github/lukasz-migas/msalign/badge)](https://www.codefactor.io/repository/github/lukasz-migas/msalign)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/921b7fdf-99e2-4019-84a0-3ad61729f2cc/deploy-status)](https://app.netlify.com/sites/msalign/deploys)
 
 [![Wheel](https://img.shields.io/pypi/wheel/msalign.svg)](https://pypi.org/project/msalign/)
 [![PyPI](https://img.shields.io/pypi/v/msalign.svg)](https://pypi.org/project/msalign/)
@@ -16,7 +13,7 @@ allows alignment of multiple signals to reference peaks.
 
 ## Quick installation
 
-```python
+```bash
 pip install msalign
 ```
 
@@ -35,6 +32,19 @@ peaks = [3991.4, 4598, 7964, 9160]
 
 aligned = msalign(x, array, peaks, weights=[60, 100, 60, 100], only_shift=False)
 ```
+
+For large datasets, use the `Aligner` class directly. `compute_many` computes the correction factors for all signals in
+parallel and `compute` can be used to process signals one at a time:
+
+```python
+from msalign import Aligner
+
+aligner = Aligner(x, None, peaks, weights=[60, 100, 60, 100], method="pchip")
+shifts, scales = aligner.compute_many(array)
+```
+
+See [Differences from MATLAB](main/matlab.md) for a comparison with the original
+MATLAB function.
 
 ![png](img/ms-spectrum.png)
 

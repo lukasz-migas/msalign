@@ -1,3 +1,0 @@
-markdown-changelog
-mkdocs
-mkdocs-material

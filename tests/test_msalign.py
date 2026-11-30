@@ -1,4 +1,5 @@
 """Test functions"""
+
 import numpy as np
 import pytest
 from scipy import signal
@@ -90,7 +91,7 @@ class TestMSalign:
         x = np.arange(n_points)
 
         array = np.zeros((n_signals, n_points))
-        gaussian = signal.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points)
+        gaussian = signal.windows.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points)
         alignment_peak = gaussian.argmax()
 
         for i in range(n_signals):
@@ -119,7 +120,7 @@ class TestMSalign:
         x = np.arange(n_points)
 
         array = np.zeros((n_signals, n_points))
-        gaussian = signal.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points)
+        gaussian = signal.windows.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points)
         alignment_peak = gaussian.argmax()
 
         for i in range(n_signals):
@@ -146,8 +147,8 @@ class TestMSalign:
         x = np.arange(n_points)
 
         array = np.zeros((n_signals, n_points))
-        gaussian_1 = signal.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points)
-        gaussian_2 = shift(signal.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points), 100) * 0.5
+        gaussian_1 = signal.windows.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points)
+        gaussian_2 = shift(signal.windows.gaussian(n_points, std=4) + np.random.normal(0, noise, n_points), 100) * 0.5
         gaussian = gaussian_1 + gaussian_2
         alignment_peaks = [gaussian_1.argmax(), gaussian_2.argmax()]
 
@@ -187,7 +188,7 @@ class TestMSalign:
         x = np.arange(n_points)
 
         array = np.zeros((n_signals, n_points))
-        gaussian = signal.gaussian(n_points, std=4) + np.random.normal(0, 1e-5, n_points)
+        gaussian = signal.windows.gaussian(n_points, std=4) + np.random.normal(0, 1e-5, n_points)
         alignment_peak = gaussian.argmax()
 
         for i in range(n_signals):

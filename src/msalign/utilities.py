@@ -1,14 +1,17 @@
-"""Various utilities used by the library"""
+"""Various utilities used by the library."""
+
+from __future__ import annotations
+
 import time
+import typing as ty
 import warnings
-from typing import List, Union
 
 import numpy as np
-import scipy.interpolate as interpolate
+from scipy import interpolate
 
 
 def format_time(value: float) -> str:
-    """Convert time to nicer format"""
+    """Convert time to nicer format."""
     if value <= 0.005:
         return f"{value * 1000000:.0f}us"
     elif value <= 0.1:
@@ -23,7 +26,7 @@ def format_time(value: float) -> str:
 
 
 def time_loop(t_start: float, n_item: int, n_total: int, as_percentage: bool = True) -> str:
-    """Calculate average, remaining and total times
+    """Calculate average, remaining and total times.
 
     Parameters
     ----------
@@ -53,9 +56,10 @@ def time_loop(t_start: float, n_item: int, n_total: int, as_percentage: bool = T
     return f"[Avg: {format_time(t_avg)} | Rem: {format_time(t_rem)} | Tot: {format_time(t_tot)} || {progress}]"
 
 
-def shift(array, num, fill_value=0):
-    """Shift 1d array to new position with 0 padding to prevent wraparound - this function is actually
-    quicker than np.roll
+def shift(array: np.ndarray, num: int, fill_value: float = 0) -> np.ndarray:
+    """Shift 1d array to new position with padding to prevent wraparound.
+
+    This function is quicker than np.roll.
 
     Parameters
     ----------
@@ -63,7 +67,7 @@ def shift(array, num, fill_value=0):
         array to be shifted
     num : int
         value by which the array should be shifted
-    fill_value : Union[float, int]
+    fill_value : float
         value to fill in the areas where wraparound would have happened
     """
     result = np.empty_like(array)
@@ -81,36 +85,33 @@ def shift(array, num, fill_value=0):
     return result
 
 
-def check_xy(x, array):
-    """
-    Check zvals input
+def check_xy(x: np.ndarray, array: np.ndarray) -> np.ndarray:
+    """Check that `array` matches `x`, transposing it if necessary.
 
     Parameters
     ----------
     x : np.ndarray
-        1D array of separation units (N). The number of elements of xvals must equal the number of elements of
-        zvals.shape[1]
+        1D array of separation units (N). The number of elements of `x` must equal `array.shape[1]`
     array : np.ndarray
         2D array of intensities that must have common separation units (M x N) where M is the number of vectors
         and N is number of points in the vector
 
     Returns
     -------
-    zvals : np.ndarray
-        2D array that should match the dimensions of xvals input
+    array : np.ndarray
+        2D array that matches the dimensions of `x`
     """
     if x.shape[0] != array.shape[1]:
         if x.shape[0] != array.shape[0]:
             raise ValueError("Dimensions mismatch")
         array = array.T
-        warnings.warn("The input array was rotated to match the x-axis input", UserWarning)
+        warnings.warn("The input array was rotated to match the x-axis input", UserWarning, stacklevel=2)
 
     return array
 
 
-def generate_function(method, x, y):
-    """
-    Generate interpolation function
+def generate_function(method: str, x: np.ndarray, y: np.ndarray) -> ty.Callable[[np.ndarray], np.ndarray]:
+    """Generate scipy interpolation function.
 
     Parameters
     ----------
@@ -131,8 +132,8 @@ def generate_function(method, x, y):
     return interpolate.interp1d(x, y, method, bounds_error=False, fill_value=0)
 
 
-def find_nearest_index(x: np.ndarray, value: Union[float, int]):
-    """Find index of nearest value
+def find_nearest_index(x: np.ndarray, value: float) -> np.intp:
+    """Find index of nearest value.
 
     Parameters
     ----------
@@ -140,6 +141,7 @@ def find_nearest_index(x: np.ndarray, value: Union[float, int]):
         input array
     value : number (float, int)
         input value
+
     Returns
     -------
     index : int
@@ -149,9 +151,8 @@ def find_nearest_index(x: np.ndarray, value: Union[float, int]):
     return np.argmin(np.abs(x - value))
 
 
-def convert_peak_values_to_index(x: np.ndarray, peaks) -> List:
-    """Converts non-integer peak values to index value by finding
-    the nearest value in the `xvals` array.
+def convert_peak_values_to_index(x: np.ndarray, peaks: ty.Iterable[float]) -> list[np.intp]:
+    """Convert peak values to index values by finding the nearest value in the `x` array.
 
     Parameters
     ----------

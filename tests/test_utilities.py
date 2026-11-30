@@ -1,8 +1,9 @@
 """Utilities."""
+
 import numpy as np
 import pytest
-import scipy.interpolate as interpolate
 from numpy.testing import assert_array_equal, assert_equal
+from scipy import interpolate
 
 from msalign.utilities import (
     check_xy,

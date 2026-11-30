@@ -1,18 +1,25 @@
 # Top-level config
 include MANIFEST.in
-include setup.cfg
 include LICENSE
 include README.md
 
-recursive-include msalign *.pyi
+# tests (including golden data)
+recursive-include tests *.py *.npz
 
-# explicit excludes to keep check-manifest happy and remind us that
-# these things are not being included unless we ask
-exclude conftest.py
-exclude *.md *.yml *.json *.txt
-recursive-exclude docs *
-recursive-exclude examples *
-recursive-exclude example_data *
-recursive-exclude tests *
-recursive-exclude msalign __pycache__
-recursive-exclude msalign *.pyc
+# example data used by the tests
+recursive-include example_data *.csv
+
+# typing
+recursive-include src *.typed
+
+# Things to always exclude
+global-exclude .git*
+global-exclude .ipynb_checkpoints
+global-exclude *.py[co]
+recursive-exclude * __pycache__
+
+# Not needed in the sdist
+prune docs
+prune benchmarks
+prune .github
+exclude .pre-commit-config.yaml codecov.yml Makefile zensical.toml uv.lock renovate.json .gitattributes

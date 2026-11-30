@@ -1,0 +1,169 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - "v*" # Push events to matching v*, i.e. v1.0, v20.15.10
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 0" # every week (for --pre release tests)
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uvx ruff check src tests benchmarks
+      - run: uvx ruff format --check src tests benchmarks
+
+  check-manifest:
+    name: Check Manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uvx check-manifest
+
+  test_uv:
+    name: Test (${{ matrix.python-version }} ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    env:
+      COVERAGE_RCFILE: pyproject.toml
+      UV_NO_SYNC: "1"
+      UV_MANAGED_PYTHON: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+
+      - run: uv sync --no-dev --group test
+
+      - name: Test
+        run: uv run coverage run -p -m pytest -v --color=yes
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: covreport-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: ./.coverage*
+          include-hidden-files: true
+
+  test_min_deps:
+    name: Test (lowest dependencies)
+    runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.10"
+          enable-cache: true
+      - run: uv sync --no-dev --group test --resolution lowest-direct
+      - run: uv run pytest -v --color=yes
+
+  coverage:
+    name: Combine and Upload Coverage
+    needs: test_uv
+    runs-on: ubuntu-latest
+    env:
+      COVERAGE_RCFILE: pyproject.toml
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - run: uv sync --no-dev --group test
+
+      - name: Download coverage artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: covreport-*
+          path: coverage-artifacts
+          merge-multiple: false
+
+      - name: Combine coverage data
+        run: |
+          find coverage-artifacts -name '.coverage*' -type f -exec cp {} . \;
+          uv run coverage combine
+          uv run coverage xml -o coverage.xml
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v6
+        with:
+          files: coverage.xml
+          fail_ci_if_error: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+  deploy_test:
+    name: Deploy to PyPI (test)
+    needs: [lint, test_uv, test_min_deps, coverage, check-manifest]
+    if: success() && startsWith(github.ref, 'refs/tags/') && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # setuptools_scm needs the tags
+      - uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Build
+        run: |
+          uv build
+          uvx twine check dist/*
+          ls -lh dist
+
+      - name: Publish
+        run: uvx twine upload --repository testpypi dist/*
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.TEST_PYPI_TOKEN }}
+
+  deploy:
+    name: Deploy
+    needs: deploy_test
+    if: success() && startsWith(github.ref, 'refs/tags/') && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create GitHub release
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # setuptools_scm needs the tags
+      - uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Build
+        run: |
+          uv build
+          uvx twine check dist/*
+          ls -lh dist
+
+      - name: Publish
+        run: uvx twine upload dist/*
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

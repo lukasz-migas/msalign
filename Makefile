@@ -1,36 +1,29 @@
-.PHONY: check install develop test lint flake retest
+.PHONY: sync test lint pre docs docs-serve bench dist check-manifest
 
-check:
-	python setup.py check
-
-install:
-	python setup install
-
-develop:
-	python setup develop
-
-lint:
-	black .
-	isort -y
-	flake8 .
-
-pre:
-	pre-commit run -a
-
-flake:
-	flake8 .
+sync:
+	uv sync
 
 test:
-	pytest -v  . --cov=msalign --cov-report=html --cov-report term
+	uv run pytest -v --cov=msalign --cov-report=term
 
-retest:
-	pytest -v . --lf
+lint:
+	uv run ruff check --fix src tests benchmarks
+	uv run ruff format src tests benchmarks
+
+pre:
+	uv run pre-commit run -a
 
 docs:
-	activate mkdocs
-	mkdocs serve
+	uv run zensical build --strict --clean
 
-untrack:
-	git rm -r --cached .
-	git add .
-	git commit -m ".gitignore fix"
+docs-serve:
+	uv run zensical serve
+
+bench:
+	uv run python benchmarks/bench_align.py
+
+check-manifest:
+	uvx check-manifest
+
+dist: check-manifest
+	uv build

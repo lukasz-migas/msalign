@@ -122,3 +122,15 @@ misc/COMMANDS
 .idea/
 !.idea/watcherTasks.xml
 _version.py
+
+# MATLAB reference source (MathWorks license)
+reference/
+
+# uv
+.venv/
+.ruff_cache/
+site/
+
+# zensical
+.cache/
+uv.lock
