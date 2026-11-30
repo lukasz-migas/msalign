@@ -12,7 +12,7 @@ from scipy.ndimage import shift
 import matplotlib.pyplot as plt
 from msalign import Aligner
 
-plt.style.use('ggplot')
+plt.style.use("ggplot")
 ```
 
 # Utility functions
@@ -64,15 +64,7 @@ def difference_plot(ax, shift_in, shift_out):
 def align_and_plot(x, array, shifts_in, peak):
     """Align signals and plot the results"""
     # instantiate aligner object
-    aligner = Aligner(
-        x,
-        array,
-        peak,
-        return_shifts=True,
-        align_by_index=True,
-        only_shift=True,
-        method="pchip"
-    )
+    aligner = Aligner(x, array, peak, return_shifts=True, align_by_index=True, only_shift=True, method="pchip")
 
     # align and collect data
     aligner.run()

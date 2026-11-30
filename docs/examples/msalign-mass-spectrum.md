@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 from msalign import Aligner
 from msalign.utilities import find_nearest_index
 
-plt.style.use('ggplot')
+plt.style.use("ggplot")
 ```
 
 # Utility functions
@@ -34,15 +34,17 @@ def overlay_plot(ax, x, array, peak):
     ax.set_xlim((x[0], x[-1]))
     ax.vlines(peak, *ax.get_ylim())
 
+
 def plot_peak(ax, x, y, peak, window=100):
     peak_idx = find_nearest_index(x, peak)
-    _x = x[peak_idx-window:peak_idx+window]
-    _y = y[peak_idx-window:peak_idx+window]
+    _x = x[peak_idx - window : peak_idx + window]
+    _y = y[peak_idx - window : peak_idx + window]
     ax.plot(_x, _y)
 
     ax.axes.get_yaxis().set_visible(False)
     ax.set_xlim((_x[0], _x[-1]))
     ax.vlines(peak, *ax.get_ylim())
+
 
 def zoom_plot(axs, x, array, aligned_array, peaks):
     for i, y in enumerate(array):
@@ -132,7 +134,6 @@ overlay_plot(ax[1], x, aligned_array, peaks)
 # zoom-in on each peak
 fig, ax = plt.subplots(nrows=2, ncols=4, figsize=(12, 10))
 zoom_plot(ax, x, array, aligned_array, peaks)
-
 ```
 
 
