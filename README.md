@@ -93,4 +93,3 @@ If you find `msalign` useful in your research and wish to cite it, please use th
   year = {2024},
 }
 ```
-
