@@ -15,7 +15,7 @@ from scipy.ndimage import shift
 import matplotlib.pyplot as plt
 from msalign import Aligner
 
-plt.style.use('ggplot')
+plt.style.use("ggplot")
 ```
 
 # Utility functions
@@ -96,14 +96,7 @@ def align_and_plot(x, array, shifts_in, peak, **kwargs):
     """Align signals and plot the results"""
     # instantiate aligner object
     aligner = Aligner(
-        x,
-        array,
-        peak,
-        return_shifts=True,
-        align_by_index=True,
-        only_shift=True,
-        method="pchip",
-        **kwargs
+        x, array, peak, return_shifts=True, align_by_index=True, only_shift=True, method="pchip", **kwargs
     )
 
     # align and collect data
