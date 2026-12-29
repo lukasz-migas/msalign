@@ -507,6 +507,9 @@ class Aligner:
     def align(self, shift_opt: np.ndarray | None = None, scale_opt: np.ndarray | None = None) -> None:
         """Realign array based on the optimized shift and scale parameters.
 
+        This method does not return anything, the aligned signals are stored in `array_aligned`. Use `apply` to have
+        them returned, optionally with the shift and scale of each signal.
+
         Parameters
         ----------
         shift_opt: np.ndarray, optional

@@ -22,7 +22,7 @@
 
 ## v0.2.0
 
-This version includes breaking change. The `align` method was renamed to `apply` and the `realign` method was renamed as `apply`.
+This version includes breaking change. The `align` method was renamed to `apply` and the `realign` method was renamed to `align`.
 Please update your codebase to reflect this!
 
 - **remove** removed the `quick_shifts` parameter as it was not really used and the `only_shift` parameter does the job instead
